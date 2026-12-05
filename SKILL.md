@@ -58,7 +58,7 @@ python scripts/audit_kb.py "<kb_path>" --format markdown
 3. Classify the knowledge base. It is usually a hybrid.
    - **6 data modalities**: 知识文档型, 数值流水型, 高噪音时序流型, 高严谨证据与红线型, 实体档案型 (one object per card: clients, candidates, contacts, vehicles, pets, documents, collections), 代码工程型
    - **4 cross-cutting needs**: 非文本预处理, 前瞻提醒, 持续增量, 多人共用 (the last one is never detectable from files; always ask)
-4. Present a concise **《知识库体检画像》**: structure, active areas, detected modalities and needs with evidence, reusable assets, and risks (large files, noise, sensitive data, unreadable media, raw-math risk).
+4. Present a concise **《知识库体检画像》**: structure, active areas, detected modalities and needs with evidence, reusable assets, **existing AI configs/skills inventory (rules, skills, Obsidian vault, potential conflicts)**, and risks (large files, noise, sensitive data, unreadable media, raw-math risk).
 
 ---
 
@@ -82,6 +82,8 @@ Ask **only what the files cannot answer**, at most **3–5 questions per round**
 - *非文本预处理*：转写范围（全部 / 近一年 / 用到再转）？用什么方式（模型识图、本地 OCR、已安装的转写 Skill）？
 - *前瞻提醒*：哪些日期需要提醒、提前几天？提醒出现在哪里（新会话开场汇报 / 每天写入提醒文件 / 系统定时任务）？
 - *持续增量*：新数据多久来一次、什么格式、放到哪个目录？
+- *已有 AI 配置 / 旧 Skill*（体检发现旧 `AGENTS.md`、`.cursor`/`.claude`/`.codex` 规则或 Skill、Obsidian 库时）：哪些继续沿用、哪些迁入新入口、哪些归档标为「AI 不读」？新旧规矩冲突时是否以新 `AGENTS.md` 为准？
+- *动态信息源*（涉及微信、飞书、MCP、录音等活源头时）：源头在哪、怎么读、多久更新一次、哪些长期沉淀 vs 用到现读？
 
 Record "not sure yet" answers in `全局/待确认.md` and use safe MVP defaults.
 
@@ -97,7 +99,7 @@ Present a concrete **《项目级 AI 助理建设方案》**:
 2. **目录骨架**：拟建文件清单，标明新生成 / 只读引用原库 / 合并进已有文件
 3. **信息管道与防爆上下文策略**：路由表、默认跳过区、本地脚本分工
 4. **预处理、提醒与增量机制**（适用时）：转写范围与方式、提醒台账来源与提醒方式、新数据导入流程
-5. **规则、权威与进化机制**：写回分工、口径与标准沉淀路径、冲突裁决、证据与隐私红线、共享分区
+5. **规则、权威与进化机制**：写回分工、口径与标准沉淀路径（含新增规矩前先查冲突与改动单）、已有旧规则/旧 Skill 的去留与冲突处理单、冲突裁决、证据与隐私红线、共享分区
 6. **首批专属能力（1–3 个）**：项目子 Skill 或脚本的触发场景、输入、输出、人工卡点
 7. **三端同步方案**：`AGENTS.md` + `CLAUDE.md`（+ 可选 `.cursor/rules/`）
 8. **使用方式与升级路线**：按 [architecture-patterns.md](architecture-patterns.md) 第 7 节说明四种用法中本次启用哪几层，其余各层写明触发条件
@@ -143,6 +145,7 @@ Never stop at "files created":
    - one dry-run of the incremental import routine on a sample new file
    - an entity lookup by name returns the right card with recent history
    - one converted file in `转写/` is spot-checked against its original
+   - 若接入了动态信息源（MCP / CLI / 微信 / 飞书），每个通道拉取 1 条近 3 天真实样本请本人核对，并回填 `资料索引/知识库地图.md`
    - a cross-tool handoff: open the workspace in a second chosen tool and continue the task from `动态.md` alone
    - *用法 3*: one manual run of the scheduled command writes its output and a row in `资料索引/运行记录.md`
    - *用法 4*: `python scripts/build_dashboard.py` lists the real tasks, reminders, and open items

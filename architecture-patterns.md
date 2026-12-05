@@ -130,6 +130,7 @@ Reference for **Stage 3**. Classify the knowledge base by data modality and cros
 10. **Premature directory and skill explosion**: Cap initial sub-skills at 1–3 and create only folders with real content.
 11. **Silent assumption lock-in**: Unverified traits, categories, or commitments belong in `全局/待确认.md`.
 12. **Unchecked external actions**: No auto-publish, auto-reply, payment, renewal, booking, push, or professional advice without explicit human confirmation.
+13. **Rule bloat & silent conflicts**: Never ignore existing `.cursor`/`.claude`/`.codex`/Obsidian configs during audit, and never append new permanent rules without checking for conflicts against `AGENTS.md` and existing sub-skills first.
 
 ---
 

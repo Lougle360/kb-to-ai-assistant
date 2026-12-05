@@ -32,16 +32,16 @@ NOISE_DIRS = {
     "__pycache__",
     ".venv",
     "venv",
-    ".obsidian",
     ".trash",
-    ".cursor",
-    ".claude",
-    ".codex",
     "_source",
     ".DS_Store",
     "dist",
     "build",
 }
+
+AI_CONFIG_DIRS = {".cursor", ".claude", ".codex", ".agents"}
+AI_RULE_FILES = {"agents.md", "claude.md", "gemini.md", ".cursorrules", ".windsurfrules"}
+OBSIDIAN_DIR = ".obsidian"
 
 TEXT_EXTS = {".md", ".markdown", ".txt", ".mdx", ".org", ".rst"}
 TABLE_EXTS = {".csv", ".tsv", ".xlsx", ".xls"}
@@ -213,6 +213,27 @@ def inspect_csv_headers(path: Path) -> dict[str, Any] | None:
     return None
 
 
+def inspect_ai_config_dir(config_dir: Path, root: Path, assets: dict[str, list[str]]) -> None:
+    """Lightly inventory existing AI rules, skills, and MCP config paths without reading secrets."""
+    try:
+        for dirpath, dirnames, filenames in os.walk(config_dir):
+            dirnames[:] = sorted(d for d in dirnames if d not in NOISE_DIRS)
+            cur = Path(dirpath)
+            rel_parts = {p.lower() for p in cur.relative_to(config_dir).parts}
+            for fname in sorted(filenames):
+                fpath = cur / fname
+                rel_path = fpath.relative_to(root).as_posix()
+                low = fname.lower()
+                if low == "skill.md" and "skills" in rel_parts:
+                    assets["skills"].append(rel_path)
+                elif low == "mcp.json":
+                    assets["mcp_configs"].append(rel_path)
+                elif low.endswith((".md", ".mdc")) and ({"rules", "commands", "agents"} & rel_parts):
+                    assets["rules"].append(rel_path)
+    except OSError:
+        pass
+
+
 def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: int = 100) -> dict[str, Any]:
     if not root.exists():
         raise FileNotFoundError(f"Path does not exist: {root}")
@@ -242,6 +263,13 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
     max_depth = 0
     existing_assistant_files: list[str] = []
     assistant_markers = {"agents.md", "claude.md", "gemini.md", "readme.md"}
+    existing_ai_assets: dict[str, list[str]] = {
+        "instructions": [],
+        "rules": [],
+        "skills": [],
+        "mcp_configs": [],
+        "obsidian_vaults": [],
+    }
 
     for dirpath, dirnames, filenames in os.walk(root):
         rel_dir = Path(dirpath).relative_to(root)
@@ -252,7 +280,14 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
             git_dirs += 1
         kept_dirs = []
         for d in sorted(dirnames):
-            if d in NOISE_DIRS or d.startswith("."):
+            if d in AI_CONFIG_DIRS:
+                inspect_ai_config_dir(Path(dirpath) / d, root, existing_ai_assets)
+                skipped_noise[d] += 1
+            elif d == OBSIDIAN_DIR:
+                vault_rel = (Path(dirpath) / d).relative_to(root).as_posix()
+                existing_ai_assets["obsidian_vaults"].append(vault_rel)
+                skipped_noise[d] += 1
+            elif d in NOISE_DIRS or d.startswith("."):
                 skipped_noise[d] += 1
             else:
                 kept_dirs.append(d)
@@ -263,6 +298,11 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
         embedded_dir = bool({p.lower() for p in rel_dir.parts} & EMBED_DIR_NAMES)
 
         for fname in filenames:
+            lower_name = fname.lower()
+            if lower_name in {".cursorrules", ".windsurfrules"}:
+                rel_rule = (Path(dirpath) / fname).relative_to(root).as_posix()
+                existing_ai_assets["instructions"].append(rel_rule)
+                continue
             if fname.startswith(".") or fname.endswith(".tmp"):
                 continue
             fpath = Path(dirpath) / fname
@@ -273,7 +313,6 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
                 continue
 
             ext = fpath.suffix.lower() or "(no_ext)"
-            lower_name = fname.lower()
             size = st.st_size
             mtime = st.st_mtime
 
@@ -285,6 +324,8 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
 
             if depth == 0 and lower_name in assistant_markers:
                 existing_assistant_files.append(rel_path)
+            if lower_name in AI_RULE_FILES:
+                existing_ai_assets["instructions"].append(rel_path)
             if lower_name in CODE_MARKERS or lower_name.endswith((".sln", ".csproj")):
                 code_markers.append(rel_path)
             if ext in CODE_EXTS:
@@ -504,6 +545,7 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
         },
         "detected_modalities": detected_modalities,
         "cross_cutting_needs": cross_cutting,
+        "existing_ai_assets": {k: sorted(set(v)) for k, v in existing_ai_assets.items()},
         "top_level_areas": [
             {"area": k, "files": v["files"], "text_files": v["md_files"], "size": human_size(v["bytes"])}
             for k, v in sorted(top_bucket_stats.items(), key=lambda kv: kv[1]["files"], reverse=True)
@@ -551,6 +593,25 @@ def render_markdown(report: dict[str, Any]) -> str:
                 lines.append(f"  - evidence: {ev}")
     else:
         lines.append("- None detected from files (still ask about shared multi-user use in the interview)")
+
+    ai_assets = report.get("existing_ai_assets") or {}
+    if any(ai_assets.values()):
+        lines.extend(["", "## Existing AI Configs & Skills (Audit for Conflicts)", ""])
+        for label, key in (
+            ("Instruction files", "instructions"),
+            ("Rules / Commands / Agents", "rules"),
+            ("Skills", "skills"),
+            ("MCP config paths (contents not read)", "mcp_configs"),
+            ("Obsidian vaults", "obsidian_vaults"),
+        ):
+            items = ai_assets.get(key) or []
+            if items:
+                shown = ", ".join(f"`{p}`" for p in items[:15])
+                extra = f" (+{len(items) - 15} more)" if len(items) > 15 else ""
+                lines.append(f"- **{label}** ({len(items)}): {shown}{extra}")
+        lines.append(
+            "- *Action*: Review with the user which existing assets to keep, merge, or archive as do-not-read before writing new rules."
+        )
 
     lines.extend(["", "## Top-Level Areas", "", "| Area | Files | Text/MD | Size |", "| --- | ---: | ---: | ---: |"])
     for area in report["top_level_areas"][:25]:
