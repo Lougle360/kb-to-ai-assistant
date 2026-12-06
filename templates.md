@@ -607,3 +607,51 @@ Rules:
 - `看板.md` is generated output: never edit it by hand, and add a routing row in `AGENTS.md` saying "要看全局时先重新生成看板".
 - It relies on the templates above: `**当前状态**：` in each `事项/<任务名>/README.md`, a `## 下一步` numbered list, and `## YYYY-MM-DD` headings in `动态.md`.
 - Heavier views (飞书多维表格, a custom web workbench) are a later upgrade after weeks of real use; they must read from the same files rather than keep a second copy of the data.
+
+---
+
+## 22. [Optional: Client Delivery] 多客户适配上线验收与交接卡骨架
+
+Generate only when building an assistant for an external client (e.g., FDE delivery). Never hardcode one tool/hardware across different clients; always keep client profile, runtime, and delivery entry adaptable, and never fabricate prices, timelines, or credentials.
+
+### `上线验收单.md`（核心骨架）
+```markdown
+# {{项目名称}} · AI 助理上线验收单
+
+> 状态：本地草稿（尚未同步客户侧） | 维护源头：{{维护源头}} | 运行环境：{{运行环境}} | 客户交付入口：{{飞书/企微/钉钉/本地看板}}
+> 使用人群：{{非技术老板与业务团队 / 业务+IT 协同 / 技术团队}} | 本期可见触达：{{看板 / 定时汇报 / 到期提醒}}
+
+## 现场实测项（通过打 [x]）
+- [ ] **A. 资料只读与安全**：原始资料未改未搬；旧配置冲突已处理；活源头近 3 天抽样核对一致；文档与仓库零明文密钥。
+- [ ] **B. 首批任务与可见触达**：1–3 项高频任务用真实数据跑通；数值由脚本计算；看板或定时汇报在客户常用工具里现场触达。
+- [ ] **C. 写回与冷启动**：现场口头纠偏 1 次并写回主记录；新开空白会话不给路径可找回最新状态。
+- [ ] **D. 权限与人机红线**：无人值守仅只读整理与内部汇报；对外发消息/报价/付款/删改均先停下问人；多人场景隐私隔离已验。
+- [ ] **E. 交接培训与自检**：已交付匹配技术门槛的操作卡；客户亲手完成派活、看结果、口头纠偏 3 动作；清楚 3 步异常自检法。
+
+## 遗留项与双签
+- 遗留与二期项：`【待填】`
+- 客户验收确认：`________`　交付确认：`________`　日期：`____-__-__`
+```
+
+### `交接培训一页纸操作卡.md`（核心骨架）
+```markdown
+# {{项目名称}} · AI 助理一页纸操作卡
+
+> 适用对象：{{按客户画像定制，面向非技术客户零命令行}} | 状态：本地草稿（尚未同步客户侧）
+
+## 1. 专属入口
+- 派活与查看入口：`【待填：飞书群/企微/看板链接】`
+- 每天汇总时间与位置：`【待填】`
+- 支持联系人：`【待填】`
+
+## 2. 日常 3 动作
+1. **派活**：说清「做什么 + 给谁看 + 交到哪」，无需背口令。
+2. **验收**：看来源日期是否可查、状态口径（草稿 vs 已发）是否清楚。
+3. **纠偏**：直接指错并说明「只改这一次」还是「以后同类都按此执行」。
+
+## 3. 绝不越界的 4 条红线
+不自动对外发送/报价/付款；不修改原始资料；严禁在对话或文档里发密码/Token；缺证据直说「待确认」不编造。
+
+## 4. 异常 3 步自检
+1. 查宿主设备供电与网络；2. 查协作平台登录/授权是否过期（仅本人重扫，不发密钥）；3. 查目标群或看板权限，仍异常则带「截图+时间+上次正常时间」联系交付方。
+```

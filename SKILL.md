@@ -84,6 +84,7 @@ Ask **only what the files cannot answer**, at most **3–5 questions per round**
 - *持续增量*：新数据多久来一次、什么格式、放到哪个目录？
 - *已有 AI 配置 / 旧 Skill*（体检发现旧 `AGENTS.md`、`.cursor`/`.claude`/`.codex` 规则或 Skill、Obsidian 库时）：哪些继续沿用、哪些迁入新入口、哪些归档标为「AI 不读」？新旧规矩冲突时是否以新 `AGENTS.md` 为准？
 - *动态信息源*（涉及微信、飞书、MCP、录音等活源头时）：源头在哪、怎么读、多久更新一次、哪些长期沉淀 vs 用到现读？
+- *外部客户交付（FDE / 代客户搭建时）*：客户使用人的技术门槛（非技术老板与业务团队 / 业务+IT 协同 / 技术团队）？主用协作入口（飞书 / 微信企微 / 钉钉 / 本地 IDE）？运行部署环境（如 Mac mini + Codex / 客户内网主机 / 云主机）？首发需要哪种日常可见触达（看板 / 定时汇报 / 到期提醒）？不把某一家客户的工具组合写死成通用默认。
 
 Record "not sure yet" answers in `全局/待确认.md` and use safe MVP defaults.
 
@@ -102,7 +103,7 @@ Present a concrete **《项目级 AI 助理建设方案》**:
 5. **规则、权威与进化机制**：写回分工、口径与标准沉淀路径（含新增规矩前先查冲突与改动单）、已有旧规则/旧 Skill 的去留与冲突处理单、冲突裁决、证据与隐私红线、共享分区
 6. **首批专属能力（1–3 个）**：项目子 Skill 或脚本的触发场景、输入、输出、人工卡点
 7. **三端同步方案**：`AGENTS.md` + `CLAUDE.md`（+ 可选 `.cursor/rules/`）
-8. **使用方式与升级路线**：按 [architecture-patterns.md](architecture-patterns.md) 第 7 节说明四种用法中本次启用哪几层，其余各层写明触发条件
+8. **使用方式与升级路线**：按 [architecture-patterns.md](architecture-patterns.md) 第 7 节说明四种用法中本次启用哪几层，其余各层写明触发条件；若为外部客户（尤其非技术老板/业务团队）交付，须写清「维护源头 / 运行环境 / 客户交付入口」三分离，并在首发方案纳入至少一种日常可见触达（看板或定时汇报）及客户交接培训与上线验收单。
 
 **HARD GATE**: Stop and wait for explicit approval or revisions. Create or edit nothing before confirmation.
 
@@ -130,6 +131,7 @@ Read [templates.md](templates.md) and build only the approved parts:
    - *用法 4 看板*: copy the bundled `scripts/build_dashboard.py` and `scripts/check_reminders.py` into the project's `scripts/`
 6. **Initial tasks (1–3)**: `事项/<任务名>/README.md` and `事项/<任务名>/动态.md`
 7. **Project sub-skills (1–3, repeatable work only)**: `.agents/skills/<skill-name>/SKILL.md` (or `.cursor/skills/` / `.claude/skills/` per user preference)
+8. **Client delivery kit (only for external / FDE client delivery)**: generate client-adapted `上线验收单.md` and `交接培训一页纸操作卡.md` (zero-CLI business language for non-technical clients, plus optional IT appendix, 3-step self-check, and human-in-the-loop red lines; never hardcode one tool/hardware across different clients)
 
 Verify every referenced path exists and every generated or copied script runs.
 
@@ -150,7 +152,7 @@ Never stop at "files created":
    - *用法 3*: one manual run of the scheduled command writes its output and a row in `资料索引/运行记录.md`
    - *用法 4*: `python scripts/build_dashboard.py` lists the real tasks, reminders, and open items
 3. Fix routing gaps, script edge cases, or rule mismatches with the user immediately.
-4. Walk the user through `使用指南.md`: the daily rhythm, 3 ready-to-use prompts, and when to add the next usage mode.
+4. Walk the user through `使用指南.md`: the daily rhythm, 3 ready-to-use prompts, and when to add the next usage mode. For external client delivery, additionally walk through `上线验收单.md` and have the client perform 3 live actions (assign 1 task, check 1 dashboard/digest, give 1 verbal correction), clearly separating local saved status vs synced client-side delivery status.
 
 ## Additional Resources
 

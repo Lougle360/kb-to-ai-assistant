@@ -131,6 +131,7 @@ Reference for **Stage 3**. Classify the knowledge base by data modality and cros
 11. **Silent assumption lock-in**: Unverified traits, categories, or commitments belong in `全局/待确认.md`.
 12. **Unchecked external actions**: No auto-publish, auto-reply, payment, renewal, booking, push, or professional advice without explicit human confirmation.
 13. **Rule bloat & silent conflicts**: Never ignore existing `.cursor`/`.claude`/`.codex`/Obsidian configs during audit, and never append new permanent rules without checking for conflicts against `AGENTS.md` and existing sub-skills first.
+14. **One-size-fits-all client delivery**: Never hardcode one client's tool stack or hardware (e.g., Feishu + Mac mini, or IDE-only) as universal across external clients; always separate maintenance source, runtime environment, and client-facing delivery entry, and match language, visible touchpoints, and handover training to each client's actual profile.
 
 ---
 
@@ -159,4 +160,4 @@ Guardrails:
 - **Unattended runs are read-and-organize only.** Mode 3 may read, summarize, and write files inside the workspace; publish, reply, pay, push, or delete always wait for the user.
 - **Every scheduled run leaves a trace.** One row per run in `资料索引/运行记录.md` (time, task, result, output file, error).
 - **Views never own data.** Dashboards are regenerated from source files and are never edited by hand; heavy custom workbenches come only after weeks of real use.
-- **Recommend the path, do not pre-build it.** In the proposal, list modes 3–4 as a roadmap with their triggers unless the user already asked for them.
+- **Recommend the path, do not pre-build it.** In the proposal, list modes 3–4 as a roadmap with their triggers unless the user already asked for them. *(Exception for external non-technical client delivery: include at least one visible daily touchpoint—dashboard or scheduled digest—in v1 so the client immediately sees value in their daily tool, while keeping the maintenance source and client-facing entry cleanly separated.)*
