@@ -242,7 +242,18 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
 
     today = date.today()
     ext_counts: Counter[str] = Counter()
-    top_bucket_stats: dict[str, dict[str, int]] = defaultdict(lambda: {"files": 0, "md_files": 0, "bytes": 0})
+    top_bucket_stats: dict[str, dict[str, Any]] = defaultdict(
+        lambda: {
+            "files": 0,
+            "md_files": 0,
+            "tabular_files": 0,
+            "media_files": 0,
+            "code_files": 0,
+            "bytes": 0,
+            "exts": Counter(),
+            "domain_signals": Counter(),
+        }
+    )
     skipped_noise: Counter[str] = Counter()
     all_files: list[dict[str, Any]] = []
     md_files: list[dict[str, Any]] = []
@@ -319,8 +330,31 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
             total_files += 1
             total_bytes += size
             ext_counts[ext] += 1
-            top_bucket_stats[bucket]["files"] += 1
-            top_bucket_stats[bucket]["bytes"] += size
+            bstat = top_bucket_stats[bucket]
+            bstat["files"] += 1
+            bstat["bytes"] += size
+            bstat["exts"][ext] += 1
+            if ext in TABLE_EXTS:
+                bstat["tabular_files"] += 1
+            elif ext in IMAGE_EXTS or ext in PDF_EXTS or ext in OFFICE_EXTS or ext in AV_EXTS:
+                bstat["media_files"] += 1
+            if ext in CODE_EXTS:
+                bstat["code_files"] += 1
+            lower_rel = rel_path.lower()
+            if any(k in lower_rel for k in ("财务", "账单", "流水", "发票", "报销", "成本", "毛利", "finance", "ledger", "billing")):
+                bstat["domain_signals"]["财务/数值流水"] += 1
+            if any(k in lower_rel for k in ("产品", "规格", "参数", "功能", "手册", "faq", "prd", "product", "spec")):
+                bstat["domain_signals"]["产品/知识库"] += 1
+            if any(k in lower_rel for k in ("营销", "文案", "推广", "小红书", "公众号", "脚本", "内容", "marketing", "copy")):
+                bstat["domain_signals"]["营销/内容创作"] += 1
+            if any(k in lower_rel for k in ("客户", "crm", "销售", "商机", "跟进", "client", "customer")):
+                bstat["domain_signals"]["客户/实体档案"] += 1
+            if any(k in lower_rel for k in ("聊天", "会议", "纪要", "群聊", "chat", "meeting")):
+                bstat["domain_signals"]["聊天/会议时序"] += 1
+            if any(k in lower_rel for k in ("合同", "法务", "合规", "体检", "保单", "contract", "legal")):
+                bstat["domain_signals"]["合同/高严谨证据"] += 1
+            if any(k in lower_rel for k in ("公共", "通用", "制度", "归档", "历史", "备份", "archive", "common", "misc", "杂项", "待整理")):
+                bstat["domain_signals"]["公共/杂项/归档"] += 1
 
             if depth == 0 and lower_name in assistant_markers:
                 existing_assistant_files.append(rel_path)
@@ -526,6 +560,69 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
             "evidence": [f"`{p['dir']}` ({p['count']} dated names: {', '.join(p['date_tokens'][:5])})" for p in periodic_dirs[:5]],
         })
 
+    area_profiles: list[dict[str, Any]] = []
+    distinct_specialist_domains: set[str] = set()
+    mixed_areas: list[str] = []
+    for area_name, v in sorted(top_bucket_stats.items(), key=lambda kv: kv[1]["files"], reverse=True):
+        if area_name == "(root)":
+            continue
+        f_cnt = v["files"]
+        dominant_types = []
+        if v["tabular_files"] > 0:
+            dominant_types.append(f"表格({v['tabular_files']})")
+        if v["md_files"] > 0:
+            dominant_types.append(f"文本/MD({v['md_files']})")
+        if v["media_files"] > 0:
+            dominant_types.append(f"PDF/Office/媒体({v['media_files']})")
+        if v["code_files"] > 0:
+            dominant_types.append(f"代码({v['code_files']})")
+
+        type_kinds = sum(1 for c in (v["tabular_files"], v["md_files"], v["media_files"], v["code_files"]) if c > 0)
+        signals = [k for k, _ in v["domain_signals"].most_common(3)]
+        non_misc_signals = [s for s in signals if s != "公共/杂项/归档"]
+
+        is_misc_named = any(k in area_name.lower() for k in ("杂项", "待整理", "未分类", "inbox", "misc", "temp", "临时"))
+        is_common_named = any(k in area_name.lower() for k in ("公共", "通用", "制度", "参考", "归档", "历史", "archive", "common", "shared"))
+
+        if is_misc_named or (type_kinds >= 3 and len(non_misc_signals) != 1):
+            hint = "建议先分类整理（形态或内容混杂，不直接单设助理）"
+            mixed_areas.append(area_name)
+        elif is_common_named or f_cnt <= 2:
+            hint = "候选共享只读底料或合并归入其他领域（通常不单设助理）"
+        elif v["tabular_files"] >= max(1, f_cnt // 3) or "财务/数值流水" in non_misc_signals or "合同/高严谨证据" in non_misc_signals:
+            hint = "候选独立专职子助理（数值/高严谨红线独立，建议与创作区隔离）"
+            distinct_specialist_domains.add(non_misc_signals[0] if non_misc_signals else f"tabular:{area_name}")
+        elif non_misc_signals:
+            hint = f"候选业务域（{non_misc_signals[0]}；按业务需要决定单设子助理或合并）"
+            distinct_specialist_domains.add(non_misc_signals[0])
+        else:
+            hint = "待结合抽样内容判定去向（单设子助理 / 合并 / 共享底料 / 归档）"
+
+        area_profiles.append({
+            "area": area_name,
+            "files": f_cnt,
+            "size": human_size(v["bytes"]),
+            "composition": ", ".join(dominant_types) or "其他",
+            "ext_variety": len(v["exts"]),
+            "signals": signals or ["待抽样判定"],
+            "planning_hint": hint,
+        })
+
+    multi_agent_candidate = len(distinct_specialist_domains) >= 2
+    orchestration_hint = {
+        "multi_agent_candidate": multi_agent_candidate,
+        "distinct_domain_count": len(distinct_specialist_domains),
+        "distinct_domains": sorted(distinct_specialist_domains),
+        "mixed_areas_needing_triage": mixed_areas,
+        "recommendation": (
+            "检测到多个不同职能/数据形态的业务目录：切勿逼用户多选一，也不要机械按目录数量 1:1 建助理；"
+            "请先做「目录分类整理与去向策划」（单设子助理 / 合并 / 共享底料 / 分类整理或跳过），"
+            "再优先推荐「1 超级总控 + N 专职子助理联动」架构。"
+            if multi_agent_candidate
+            else "当前未检测到明显的多职能异构分域，默认优先轻量单体助理（若业务上确需多角色协作再升级总控联动）。"
+        ),
+    }
+
     return {
         "root": str(root.resolve()),
         "summary": {
@@ -546,6 +643,8 @@ def scan_knowledge_base(root: Path, max_samples: int = 12, large_kb_threshold: i
         "detected_modalities": detected_modalities,
         "cross_cutting_needs": cross_cutting,
         "existing_ai_assets": {k: sorted(set(v)) for k, v in existing_ai_assets.items()},
+        "orchestration_hint": orchestration_hint,
+        "area_profiles": area_profiles,
         "top_level_areas": [
             {"area": k, "files": v["files"], "text_files": v["md_files"], "size": human_size(v["bytes"])}
             for k, v in sorted(top_bucket_stats.items(), key=lambda kv: kv[1]["files"], reverse=True)
@@ -616,6 +715,22 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(["", "## Top-Level Areas", "", "| Area | Files | Text/MD | Size |", "| --- | ---: | ---: | ---: |"])
     for area in report["top_level_areas"][:25]:
         lines.append(f"| `{area['area']}` | {area['files']} | {area['text_files']} | {area['size']} |")
+
+    orch = report.get("orchestration_hint") or {}
+    area_profiles = report.get("area_profiles") or []
+    if area_profiles:
+        lines.extend([
+            "",
+            "## Per-Directory Profiles & Orchestration Hints",
+            "",
+            f"- **Orchestration Suggestion**: {orch.get('recommendation', '')}",
+            "",
+            "| Directory | Files | Composition | Signals | Planning Hint (Non-Mechanical) |",
+            "| --- | ---: | --- | --- | --- |",
+        ])
+        for ap in area_profiles[:20]:
+            sigs = ", ".join(ap["signals"])
+            lines.append(f"| `{ap['area']}` | {ap['files']} | {ap['composition']} | {sigs} | {ap['planning_hint']} |")
 
     lines.extend(["", "## Top Extensions", ""])
     lines.append(", ".join(f"`{ext}` ({cnt})" for ext, cnt in report["extensions_top15"]) or "None")

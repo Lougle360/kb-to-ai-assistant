@@ -1,6 +1,21 @@
-# AI Assistant Architecture Patterns (v4)
+# AI Assistant Architecture Patterns (v5)
 
-Reference for **Stage 3**. Classify the knowledge base by data modality and cross-cutting needs, then compose **1 primary archetype + at most 2 add-on archetypes + the cross-cutting modules that apply**.
+Reference for **Stage 3**. First analyze each directory's actual content and triage/classify messy folders (never map folders 1:1 to assistants mechanically), then choose **Topology I (Single Project Assistant)** or **Topology II (1 Supervisor + N Specialist Sub-Assistants)** before composing archetypes and cross-cutting modules.
+
+## 0. Topology Selection & Directory Triage (Before Picking Archetypes)
+
+Real projects rarely have clean, uniform folders. Before designing assistants, classify every directory/file cluster into one of four destinations (custom-planned per project, never hardcoded):
+
+| Destination | When to choose | What it becomes |
+| --- | --- | --- |
+| **Dedicated Specialist Sub-Assistant** | Distinct domain with unique modality, scripts, or risk boundary (e.g., finance ledgers vs product specs vs marketing copy) and recurring tasks | `助理/<专职名>/AGENTS.md` + dedicated scripts/standards |
+| **Merge into One Sub-Assistant** | Physically split folders that serve the same business function (e.g., product docs + customer FAQ) | Mapped together inside one specialist's routing table |
+| **Shared Read-Only Knowledge Base** | Cross-cutting reference material everyone reads (company intro, general policies, brand glossary) | Referenced in `资料索引/知识库地图.md`, no dedicated assistant |
+| **Triage / Classify First, or Archive/Skip** | Mixed/messy folder with unrelated file types or outdated dumps | Default: logical classification map in `资料索引/目录分类与归属策划表.md` (non-destructive); optional physical reorganization only after explicit user approval of a move plan |
+
+**Topology Rule:**
+- **Topology I — Single Project Assistant**: Use when the knowledge base serves 1 cohesive domain (compose 1 primary archetype + at most 2 add-on archetypes). Keep it lightweight.
+- **Topology II — 1 Supervisor + N Specialist Sub-Assistants (2–5 specialists)**: Use whenever the project spans multiple heterogeneous domains (different modalities, styles, or privacy red lines). **NEVER force the user to pick only one domain out of several** — instead, let the root `AGENTS.md` act as the **Super Coordinator (超级总控)** that dispatches single-domain requests to one specialist and chains multi-domain requests via verified conclusion cards in `共享总线/`.
 
 ---
 
@@ -45,9 +60,13 @@ Reference for **Stage 3**. Classify the knowledge base by data modality and cros
 - **Best for**: Saved articles/videos, GitHub repos, industry groups, rankings, voice memos, research paper feeds.
 - **Mechanism**: `Inbox → Signal Filter → Structured Pool` with user-defined signals. Run manually before scheduling.
 
-### Pattern E: Multi-Role Solo-Business Team (一人公司多岗位协作型)
-- **Best for**: Founders juggling scheduling, sales, content, and fulfillment.
-- **Mechanism**: One coordinator `AGENTS.md` + 2–3 bounded role skills sharing `事项/<项目或客户>/` state files.
+### Pattern E: Supervisor + Specialist Sub-Assistants Orchestration (超级总控 + 多专职子助理联动型)
+- **Best for**: Multi-department or multi-domain knowledge bases (e.g., finance + product + marketing; sales + delivery + ops) where different folders have conflicting modalities, tones, or privacy boundaries.
+- **Mechanism**:
+  - Root `AGENTS.md` acts as the **Supervisor (超级总控)**: triages user requests, routes single-domain tasks to 1 specialist, orchestrates multi-step cross-domain tasks in order, performs final consistency/red-line checks, and reports back.
+  - Each specialist lives in `助理/<专职名>/` with its own lean `AGENTS.md`, narrow read-only source scope, dedicated scripts (e.g., finance Python calculator), and domain standards (e.g., marketing tone) — loaded strictly on demand so contexts never pollute each other.
+  - Cross-assistant handoff happens ONLY through verified, desensitized **Conclusion Cards** in `共享总线/` (e.g., finance writes a bottom-line margin card without exposing raw ledger rows to marketing).
+- **Boundary**: Never map folders 1:1 blindly; merge related folders, treat general references as shared read-only, triage messy folders before assigning, and cap active specialists at 2–5 in v1.
 
 ### Pattern F: Ledger & Quantitative Review (数值流水与台账分析型)
 - **Best for**: Alipay/WeChat Pay bills, trade statements, store orders and refunds, quotes, small-business invoices and reimbursements, loans and mortgages.
@@ -132,6 +151,7 @@ Reference for **Stage 3**. Classify the knowledge base by data modality and cros
 12. **Unchecked external actions**: No auto-publish, auto-reply, payment, renewal, booking, push, or professional advice without explicit human confirmation.
 13. **Rule bloat & silent conflicts**: Never ignore existing `.cursor`/`.claude`/`.codex`/Obsidian configs during audit, and never append new permanent rules without checking for conflicts against `AGENTS.md` and existing sub-skills first.
 14. **One-size-fits-all client delivery**: Never hardcode one client's tool stack or hardware (e.g., Feishu + Mac mini, or IDE-only) as universal across external clients; always separate maintenance source, runtime environment, and client-facing delivery entry, and match language, visible touchpoints, and handover training to each client's actual profile.
+15. **Single-choice trap or mechanical 1:1 folder-to-agent mapping**: When a knowledge base contains multiple distinct domains (e.g., finance + product + marketing), never force the user to choose only one domain; conversely, never blindly create one assistant per folder without first analyzing, triaging messy folders, merging related areas, and leaving general references as shared read-only material.
 
 ---
 
