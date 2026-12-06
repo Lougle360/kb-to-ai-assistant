@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FDE 项目 AI 助理交付工作台 · 四件套交互版</title>
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --paper-soft: #faf7f0;
+    --card: #ffffff;
+    --ink: #1b2421;
+    --ink-2: #46524d;
+    --ink-3: #78847f;
+    --line: #e4ddd0;
+    --line-strong: #cfc5b4;
+    --forest: #1c5444;
+    --forest-hover: #143f33;
+    --forest-tint: #ebf3ef;
+    --forest-border: #bdd4cb;
+    --amber: #b36b1c;
+    --amber-tint: #fbf3e6;
+    --terra: #b4432c;
+    --terra-tint: #fcede9;
+    --terra-border: #ecc1b7;
+    --shadow-sm: 0 2px 8px rgba(27, 36, 33, 0.04);
+    --shadow-md: 0 10px 28px rgba(27, 36, 33, 0.07);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(27, 36, 33, 0.055) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout Shell */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: #17231f;
+    color: #e8ecea;
+    padding: 28px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+  }
+
+  .brand-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8ab8a8;
+    margin-bottom: 6px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #faf7f0;
+  }
+
+  .brand p {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: #a8b7b1;
+    line-height: 1.5;
+  }
+
+  .nav-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #7d918a;
+    text-transform: uppercase;
+    margin: 6px 8px 10px;
+    font-family: var(--font-mono);
+  }
+
+  .step-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #ced8d4;
+    border-radius: 11px;
+    padding: 12px 12px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    transition: all 0.18s ease;
+    font-family: var(--font-sans);
+  }
+
+  .step-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+  }
+
+  .step-btn.active {
+    background: #233c34;
+    border-color: rgba(138, 184, 168, 0.35);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ec5b7;
+  }
+
+  .step-btn.active .step-num {
+    background: #8ab8a8;
+    color: #13221d;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: block;
+    line-height: 1.3;
+  }
+
+  .step-sub {
+    font-size: 12px;
+    color: #8fa19b;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .step-btn.active .step-sub {
+    color: #bdd4cb;
+  }
+
+  .sidebar-status {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: #99aba4;
+  }
+
+  .mini-progress {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mini-progress-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: #dce6e2;
+  }
+
+  .bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6bb39b, #9fd8c4);
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .sidebar-note {
+    line-height: 1.5;
+    font-size: 11.5px;
+    color: #859690;
+  }
+
+  /* Main Area */
+  .main {
+    padding: 26px 34px 64px;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Top Action + Client Profile Adapter */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .status-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--ink-2);
+  }
+
+  .pill.green {
+    background: var(--forest-tint);
+    border-color: var(--forest-border);
+    color: var(--forest);
+  }
+
+  .pill.warn {
+    background: var(--amber-tint);
+    border-color: #e6cca5;
+    color: var(--amber);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    border: 1px solid var(--line-strong);
+    background: var(--card);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    font-family: var(--font-sans);
+  }
+
+  .btn:hover {
+    border-color: var(--forest);
+    color: var(--forest);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn.primary {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #ffffff;
+  }
+
+  .btn.primary:hover {
+    background: var(--forest-hover);
+    color: #ffffff;
+  }
+
+  .btn.danger-ghost {
+    color: var(--terra);
+    border-color: var(--terra-border);
+  }
+
+  .btn.danger-ghost:hover {
+    background: var(--terra-tint);
+    border-color: var(--terra);
+    color: var(--terra);
+  }
+
+  /* Client Adapter Bar */
+  .adapter-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--forest);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .adapter-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .adapter-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    color: var(--ink);
+  }
+
+  .adapter-head span {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  .adapter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+
+  .field-box input[type="text"],
+  .field-box select,
+  .inline-input,
+  .inline-textarea {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-soft);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .field-box input:focus,
+  .field-box select:focus,
+  .inline-input:focus,
+  .inline-textarea:focus {
+    outline: none;
+    border-color: var(--forest);
+    background: #ffffff;
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    align-items: center;
+  }
+
+  .chip-group-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-right: 4px;
+  }
+
+  .chip-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-soft);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+
+  .chip-toggle input {
+    accent-color: var(--forest);
+    margin: 0;
+  }
+
+  .chip-toggle.checked {
+    background: var(--forest-tint);
+    border-color: var(--forest);
+    color: var(--forest);
+    font-weight: 600;
+  }
+
+  /* Panels */
+  .panel {
+    display: none;
+    animation: fadeUp 0.24s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .panel-kicker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--forest);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .panel-header h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.3;
+  }
+
+  .panel-header p {
+    margin: 6px 0 0;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    max-width: 720px;
+  }
+
+  /* Section Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-title .tag {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--forest);
+    background: var(--forest-tint);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* Architecture Trio Visual */
+  .arch-flow {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr 28px 1fr;
+    gap: 8px;
+    align-items: stretch;
+    margin-bottom: 14px;
+  }
+
+  .arch-node {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--paper-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .arch-node.highlight {
+    background: var(--forest-tint);
+    border-color: var(--forest-border);
+  }
+
+  .arch-node .node-step {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+
+  .arch-node h4 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    color: var(--ink);
+  }
+
+  .arch-node .node-val {
+    font-weight: 700;
+    color: var(--forest);
+    font-size: 14.5px;
+    margin-bottom: 6px;
+  }
+
+  .arch-node p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--forest);
+    font-weight: 700;
+  }
+
+  /* Timeline / 6-step delivery */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .tl-item {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 14px 15px;
+    background: var(--paper-soft);
+    position: relative;
+  }
+
+  .tl-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--forest);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tl-item h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+  }
+
+  .tl-item p {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .tl-gate {
+    font-size: 12px;
+    color: var(--forest);
+    background: #fff;
+    border: 1px solid var(--forest-border);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+
+  /* Red line cards */
+  .redline-box {
+    border: 1px solid var(--terra-border);
+    background: var(--terra-tint);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .redline-box h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--terra);
+  }
+
+  .redline-box p {
+    margin: 0;
+    font-size: 12.8px;
+    color: #5b2e24;
+  }
+
+  /* Checklist Styling */
+  .check-group {
+    margin-bottom: 16px;
+  }
+
+  .check-group-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--forest);
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .check-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    margin-bottom: 6px;
+  }
+
+  .check-item:hover {
+    background: var(--paper-soft);
+    border-color: var(--line);
+  }
+
+  .check-item.done {
+    background: var(--forest-tint);
+    border-color: var(--forest-border);
+  }
+
+  .check-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--forest);
+    cursor: pointer;
+  }
+
+  .check-item strong {
+    color: var(--ink);
+  }
+
+  .check-item.done .check-text {
+    color: #214a3d;
+  }
+
+  /* Tables */
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.clean-table th,
+  table.clean-table td {
+    border: 1px solid var(--line);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  table.clean-table th {
+    background: var(--paper-soft);
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+
+  /* Prompt Copy Cards in Handover */
+  .prompt-card {
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 9px;
+  }
+
+  .prompt-card .p-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 2px;
+  }
+
+  .prompt-card .p-text {
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .btn-copy-mini {
+    flex-shrink: 0;
+    border: 1px solid var(--forest-border);
+    background: #fff;
+    color: var(--forest);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .btn-copy-mini:hover {
+    background: var(--forest);
+    color: #fff;
+  }
+
+  /* 3-Step Troubleshoot */
+  .trouble-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .trouble-step {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 15px;
+    background: var(--paper-soft);
+  }
+
+  .trouble-step .t-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 5px;
+  }
+
+  .trouble-step h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+
+  .trouble-step p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  /* Info Banner */
+  .callout {
+    border-radius: 11px;
+    padding: 12px 15px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    border: 1px solid var(--forest-border);
+    background: var(--forest-tint);
+    color: #1c4639;
+  }
+
+  .callout.amber {
+    border-color: #e6cca5;
+    background: var(--amber-tint);
+    color: #6b4312;
+  }
+
+  .callout.hidden { display: none; }
+
+  /* Sign-off */
+  .sign-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  /* Footer Nav */
+  .panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    background: #17231f;
+    color: #faf7f0;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.22s ease;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 1020px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .adapter-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .arch-flow { grid-template-columns: 1fr; }
+    .arch-arrow { transform: rotate(90deg); height: 22px; }
+    .timeline-grid, .trouble-grid, .grid-3, .sign-grid { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .main { padding: 18px 16px 48px; }
+  }
+
+  /* Print Styles */
+  @media print {
+    body { background: #fff; font-size: 12.5px; }
+    .sidebar, .toolbar, .panel-footer, .btn-copy-mini, .toast { display: none !important; }
+    .app-shell { display: block; }
+    .main { max-width: 100%; padding: 0; }
+    .panel { display: block !important; page-break-after: always; }
+    .panel:last-of-type { page-break-after: auto; }
+    .card, .adapter-card { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Left Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-kicker">FDE Delivery Workbench</div>
+      <h1>FDE 项目 AI 助理<br/>交付工作台</h1>
+      <p>按不同客户情况动态适配，一页跑通「调研 → 方案 → 验收 → 交接」。</p>
+    </div>
+
+    <div class="nav-label">交付四件套流程</div>
+    <nav class="step-nav" id="stepNav">
+      <button class="step-btn active" data-tab="tab-survey">
+        <span class="step-num">01</span>
+        <span>
+          <span class="step-title">售前需求调研</span>
+          <span class="step-sub">15 分钟摸底与客户分档</span>
+        </span>
+      </button>
+      <button class="step-btn" data-tab="tab-plan">
+        <span class="step-num">02</span>
+        <span>
+          <span class="step-title">项目交付方案</span>
+          <span class="step-sub">架构图 · 六步流程 · 红线</span>
+        </span>
+      </button>
+      <button class="step-btn" data-tab="tab-accept">
+        <span class="step-num">03</span>
+        <span>
+          <span class="step-title">上线现场验收</span>
+          <span class="step-sub">A–E 实测打勾与双签</span>
+        </span>
+      </button>
+      <button class="step-btn" data-tab="tab-card">
+        <span class="step-num">04</span>
+        <span>
+          <span class="step-title">老板一页纸操作卡</span>
+          <span class="step-sub">3 动作 · 4 红线 · 3 步自检</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="sidebar-status">
+      <div class="mini-progress">
+        <div class="mini-progress-row">
+          <span>上线验收进度</span>
+          <strong id="sidebarAcceptCount">0 / 13</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="sidebarAcceptBar"></div>
+        </div>
+      </div>
+      <div class="mini-progress">
+        <div class="mini-progress-row">
+          <span>现场演练打卡</span>
+          <strong id="sidebarDrillCount">0 / 5</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="sidebarDrillBar"></div>
+        </div>
+      </div>
+      <div class="sidebar-note">
+        纯本地浏览器运行，勾选自动保存在本机。不上传任何数据；<strong>严禁在页面输入密码、Token 或密钥</strong>。
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <!-- Top Status + Action Bar -->
+    <div class="topbar">
+      <div class="status-pill-group">
+        <span class="pill green" id="tierBadge">当前档位：非技术老板 / 业务团队</span>
+        <span class="pill warn">状态：本地交互工作台（对外发客户前请先核对）</span>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnCopyMd">复制定制版 Markdown</button>
+        <button class="btn" id="btnDownloadMd">导出 .md 文件</button>
+        <button class="btn primary" id="btnPrint">打印 / 另存 PDF</button>
+        <button class="btn danger-ghost" id="btnReset">清空重填</button>
+      </div>
+    </div>
+
+    <!-- Global Client Profile Adapter -->
+    <section class="adapter-card">
+      <div class="adapter-head">
+        <h2>客户情况实时适配条（修改这里，下方 4 套材料同步切换）</h2>
+        <span>不把单一工具或硬件写死，按每个客户实际情况勾选</span>
+      </div>
+
+      <div class="adapter-grid">
+        <div class="field-box">
+          <label for="clientName">项目 / 客户代称（对外请脱敏）</label>
+          <input type="text" id="clientName" placeholder="例如：上海某制造贸易公司" />
+        </div>
+        <div class="field-box">
+          <label for="clientTier">客户技术门槛与档位</label>
+          <select id="clientTier">
+            <option value="A">档位 A：不懂编程的老板 / 业务团队（零术语版）</option>
+            <option value="B">档位 B：业务团队 + 内部 IT 协同</option>
+            <option value="C">档位 C：有技术基础 / 研发团队</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="clientEntry">客户主用协作入口</label>
+          <select id="clientEntry">
+            <option value="飞书">飞书（云文档 / 群聊 / 多维表格）</option>
+            <option value="微信 / 企微">微信 / 企业微信</option>
+            <option value="钉钉">钉钉</option>
+            <option value="本地 IDE（Cursor / Codex / Claude Code）">本地 IDE（Cursor / Codex / Claude Code）</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="runtimeEnv">助理运行与部署环境</label>
+          <select id="runtimeEnv">
+            <option value="专属 Mac mini + Codex">专属 Mac mini + Codex</option>
+            <option value="客户自有电脑 / 内网主机">客户自有电脑 / 内网主机</option>
+            <option value="云服务器 / 专属主机">云服务器 / 专属主机</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chip-group" id="touchpointChips">
+        <span class="chip-group-label">日常看得见的触达（至少选一项）：</span>
+        <label class="chip-toggle checked"><input type="checkbox" value="全局看板（多维表格 / 生成看板）" checked /> 全局看板</label>
+        <label class="chip-toggle checked"><input type="checkbox" value="飞书定时汇报（早报 / 晚报 / 待办）" checked /> 飞书定时汇报</label>
+        <label class="chip-toggle"><input type="checkbox" value="微信 / 企微定时汇报" /> 微信 / 企微定时汇报</label>
+        <label class="chip-toggle"><input type="checkbox" value="到期事项主动提醒" /> 到期主动提醒</label>
+      </div>
+    </section>
+
+    <!-- TAB 1: SURVEY -->
+    <section class="panel active" id="tab-survey">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">Step 01 · Pre-Sales Discovery</div>
+          <h2>FDE 客户售前需求调研清单</h2>
+          <p>谈单或启动前花 15–20 分钟摸清家底，决定怎么部署、用什么话术交付，绝不把一家客户的套路硬套给所有人。</p>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <strong>调研安全提醒：</strong>沟通阶段只问资料在哪里、长什么样，<strong>严禁索要或记录明文密码、Token、验证码及未脱敏敏感原件</strong>；报价与工期以正式商务为准，这里不预填假设数字。
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">一、关键对接人与团队背景 <span class="tag">先定人，再定方案</span></h3>
+        <div class="grid-3">
+          <div class="field-box">
+            <label for="sUsers">每天真正用助理的是谁？</label>
+            <input type="text" id="sUsers" placeholder="如：老板本人 + 2 位业务主管" />
+          </div>
+          <div class="field-box">
+            <label for="sOwner">客户侧资料接口人 / 验收拍板人</label>
+            <input type="text" id="sOwner" placeholder="如：运营经理提供入口 / 老板终验" />
+          </div>
+          <div class="field-box">
+            <label for="sMultiUser">是否多人共用、需要隐私分区？</label>
+            <select id="sMultiUser">
+              <option value="仅核心1人使用">仅核心 1 人使用</option>
+              <option value="多人共用，需要老板私密区与团队共享区隔离">多人共用，需要老板私密区 / 共享区隔离</option>
+              <option value="多人共用，统一共享知识区">多人共用，统一共享知识区</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">二、一期只锁定最痛的 1–3 件高频真事 <span class="tag">防贪大求全</span></h3>
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th style="width:90px;">任务</th>
+              <th>当前最耗人 / 最容易忘的痛点</th>
+              <th>用哪些现有资料</th>
+              <th>期望拿到什么结果（给谁看）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>高频任务 1</strong></td>
+              <td><input class="inline-input" id="t1Pain" placeholder="例如：每周汇总客户跟进进展太花时间" /></td>
+              <td><input class="inline-input" id="t1Src" placeholder="例如：飞书客户群 + 跟进记录表" /></td>
+              <td><input class="inline-input" id="t1Out" placeholder="例如：每周一早报推给老板看" /></td>
+            </tr>
+            <tr>
+              <td><strong>高频任务 2</strong></td>
+              <td><input class="inline-input" id="t2Pain" placeholder="【待填】" /></td>
+              <td><input class="inline-input" id="t2Src" placeholder="【待填】" /></td>
+              <td><input class="inline-input" id="t2Out" placeholder="【待填】" /></td>
+            </tr>
+            <tr>
+              <td><strong>高频任务 3</strong></td>
+              <td><input class="inline-input" id="t3Pain" placeholder="【待填】" /></td>
+              <td><input class="inline-input" id="t3Src" placeholder="【待填】" /></td>
+              <td><input class="inline-input" id="t3Out" placeholder="【待填】" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">三、资料形态摸排（勾选命中项，自动提示对应专项模块） <span class="tag">只记位置，不搬原件</span></h3>
+        <div class="grid-2" id="modalityChecks">
+          <label class="check-item">
+            <input type="checkbox" data-mod="含账单/订单/销售明细 → 启用本地 Python 脚本精确计算，严禁模型心算" />
+            <span class="check-text"><strong>账单 / 订单 / 销售明细</strong><br/><span style="font-size:12.5px;color:var(--ink-3);">汇总、同比、占比必须走脚本计算</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-mod="含大量群聊/会议纪要 → 启用权威口径与冲突裁决（谁拍板、最新覆盖旧）" />
+            <span class="check-text"><strong>大量群聊 / 会议记录</strong><br/><span style="font-size:12.5px;color:var(--ink-3);">需明确谁的发言算拍板、先过滤再读正文</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-mod="含合同/财税/合规等高严谨资料 → 启用逐条出处引用与缺据拒答" />
+            <span class="check-text"><strong>合同 / 合规 / 财税高严谨资料</strong><br/><span style="font-size:12.5px;color:var(--ink-3);">关键结论附原件位置，缺依据直接拒答</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-mod="含客户/项目/供应商档案 → 启用一对象一卡实体档案与索引" />
+            <span class="check-text"><strong>客户 / 项目 / 供应商追踪档案</strong><br/><span style="font-size:12.5px;color:var(--ink-3);">一对象一卡 + 总索引，避免信息散落</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-mod="含续费/回款/合同到期日 → 启用到期提醒台账与主动预警" />
+            <span class="check-text"><strong>续费 / 回款 / 节点到期日</strong><br/><span style="font-size:12.5px;color:var(--ink-3);">提前预警，不靠人脑记日子</span></span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-mod="含图片/扫描件/PDF/录音 → 先转写进独立转写区，再分析" />
+            <span class="check-text"><strong>图片 / 扫描件 / PDF / 会议录音</strong><br/><span style="font-size:12.5px;color:var(--ink-3);">需明确转写范围（全量 / 近一年 / 按需）</span></span>
+          </label>
+        </div>
+
+        <div class="callout" id="modalitySummary" style="margin-top:12px;margin-bottom:0;">
+          <strong>已命中专项模块：</strong>暂未勾选特殊数据形态（默认按常规文档知识库配置）。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">四、旧资产与特殊红线补充</h3>
+        <div class="grid-2">
+          <div class="field-box">
+            <label for="sLegacy">客户是否已有旧知识库、旧 AI 规则或 Obsidian 库？</label>
+            <input type="text" id="sLegacy" placeholder="如：已有部分飞书文档，无旧 AI 规则" />
+          </div>
+          <div class="field-box">
+            <label for="sExtraRedline">本项目专属禁区或内网隔离要求</label>
+            <input type="text" id="sExtraRedline" placeholder="如：财务原始明细仅限本地处理，不外发" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <span style="font-size:12.5px;color:var(--ink-3);">填完调研后，进入第 2 步查看为该客户自动适配的交付方案。</span>
+        <button class="btn primary" onclick="switchTab('tab-plan')">下一步：看交付方案 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: DELIVERY PLAN -->
+    <section class="panel" id="tab-plan">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">Step 02 · Delivery Blueprint</div>
+          <h2>FDE 项目 AI 助理交付方案</h2>
+          <p id="planSubtitle">面向不懂编程的老板与业务团队：后端稳稳维护，前端留在客户每天打开的工具里验收、拍板、派活。</p>
+        </div>
+      </div>
+
+      <!-- Visual 3-layer architecture -->
+      <div class="card">
+        <h3 class="card-title">一、交付架构一眼看清（源头、运行、交付三件事分开） <span class="tag" id="planArchTag">当前客户定制视角</span></h3>
+        <div class="arch-flow">
+          <div class="arch-node">
+            <div>
+              <div class="node-step">LAYER 01 · 唯一维护源头</div>
+              <h4>本地项目级工作区</h4>
+              <div class="node-val" id="archSourceVal">交付方本地工作区维护（Git 版本可控）</div>
+            </div>
+            <p>所有规矩（AGENTS.md）、模板和脚本都在这里统一改；原始客户资料只读引用、不搬空。</p>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node">
+            <div>
+              <div class="node-step">LAYER 02 · 常驻运行环境</div>
+              <h4>自动化与计算底座</h4>
+              <div class="node-val" id="archRuntimeVal">专属 Mac mini + Codex</div>
+            </div>
+            <p>负责定时读活源头、跑 Python 精确统计、整理上下文并写回动态记录；无人值守只整理不外发。</p>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node highlight">
+            <div>
+              <div class="node-step">LAYER 03 · 客户日常入口</div>
+              <h4>每天看得见的成果面</h4>
+              <div class="node-val" id="archEntryVal">飞书 · 全局看板 + 飞书定时汇报</div>
+            </div>
+            <p id="archEntryDesc">老板和业务团队零命令行，直接在每天用的协作工具里看汇总、点确认、给反馈。</p>
+          </div>
+        </div>
+
+        <div class="callout" id="planTierNote" style="margin-bottom:0;"></div>
+      </div>
+
+      <!-- 6-step process -->
+      <div class="card">
+        <h3 class="card-title">二、六步落地流程（每一步都有客户看得见的卡点）</h3>
+        <div class="timeline-grid">
+          <div class="tl-item">
+            <span class="tl-badge">STEP 01</span>
+            <h4>只读体检</h4>
+            <p>用 <code>audit_kb.py</code> 扫描客户资料与已有旧规则/旧 Skill，摸清数据形态与风险，不改任何原件。</p>
+            <div class="tl-gate">卡点：输出《资料体检画像》+ 旧规则冲突清单</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-badge">STEP 02</span>
+            <h4>业务对齐</h4>
+            <p>锁定最痛的 1–3 件高频任务，明确谁拍板、哪些资料最权威、多人隐私怎么分区。</p>
+            <div class="tl-gate">卡点：客户确认《背景红线》与《待确认项》</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-badge">STEP 03</span>
+            <h4>方案硬门禁</h4>
+            <p>敲定运行环境（<span class="dyn-runtime">专属 Mac mini + Codex</span>）、入口（<span class="dyn-entry">飞书</span>）和首发日常触达方式。</p>
+            <div class="tl-gate">卡点：客户拍板方案前，绝不动正式部署</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-badge">STEP 04</span>
+            <h4>构建与联调</h4>
+            <p>生成项目级助理工作区，配置定时任务、看板或汇报通道，打通日常触达并跑通样本。</p>
+            <div class="tl-gate">卡点：运行环境与前端入口联调跑通</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-badge">STEP 05</span>
+            <h4>冷启动现场验收</h4>
+            <p>按第 3 步验收单逐项实测：真实任务 + 近 3 天活源头抽样 + 可见触达触发 + 断话续做。</p>
+            <div class="tl-gate">卡点：双方逐条打勾并签字验收</div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-badge">STEP 06</span>
+            <h4>客户交接培训</h4>
+            <p>不讲代码，只教老板和团队日常 3 动作、4 红线与 3 步异常自检，现场亲手操作过关。</p>
+            <div class="tl-gate">卡点：移交一页纸操作卡 + 亲手练完 3 动作</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deliverables + Redlines -->
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">三、给客户的最小交付件清单</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-2);">
+            <li style="margin-bottom:8px;"><strong>运行底座与工作区</strong>：项目级 AI 助理目录（AGENTS.md &le; 150 行、规范、索引、脚本）及 <span class="dyn-runtime">专属 Mac mini + Codex</span> 运行配置。</li>
+            <li style="margin-bottom:8px;"><strong>客户侧日常入口</strong>：面向 <span class="dyn-entry">飞书</span> 交付的零术语使用手册，以及本期选定的可见触达（<span class="dyn-touch">全局看板、飞书定时汇报</span>）。</li>
+            <li style="margin-bottom:8px;"><strong>首批 1–3 个高频能力</strong>：用真实业务资料跑通，输出草稿/汇总推送给负责人点确认。</li>
+            <li><strong>客户交接培训包</strong>：一页纸操作卡 + 现场实操带练 + 3 步异常自检指引。</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">四、交付安全与隐私底线</h3>
+          <div class="grid-2" style="gap:10px;">
+            <div class="redline-box">
+              <h4>原件只读 · 密钥不入库</h4>
+              <p>只记原库地址不搬空；密码、Token、Cookie 严禁写进文档或仓库。</p>
+            </div>
+            <div class="redline-box">
+              <h4>算账走脚本 · 缺据不编造</h4>
+              <p>流水汇总由 Python 精确计算；找不到依据直接说未找到。</p>
+            </div>
+            <div class="redline-box">
+              <h4>无人值守只整理不外发</h4>
+              <p>对外发消息、报价、付款、删原件，全部卡在人工确认。</p>
+            </div>
+            <div class="redline-box">
+              <h4>对外案例严格脱敏</h4>
+              <p>经验复盘必须隐藏客户全名、人名、报价与敏感明细。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <button class="btn" onclick="switchTab('tab-survey')">← 返回售前调研</button>
+        <button class="btn primary" onclick="switchTab('tab-accept')">下一步：上线现场验收 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACCEPTANCE CHECKLIST -->
+    <section class="panel" id="tab-accept">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">Step 03 · Go-Live Acceptance</div>
+          <h2>FDE 项目 AI 助理上线验收单</h2>
+          <p>上线当天和客户逐项现场实测打勾，全部过关再正式交接签字。</p>
+        </div>
+        <div class="pill green" id="acceptHeaderStat">实测通过：0 / 13 项</div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">当前验收配置快照（自动同步自顶部适配条）</h3>
+        <table class="clean-table">
+          <tbody>
+            <tr>
+              <th style="width:150px;">项目 / 客户代称</th>
+              <td id="accClientName">【待填】</td>
+              <th style="width:150px;">客户技术门槛</th>
+              <td id="accTier">档位 A：不懂编程的老板 / 业务团队</td>
+            </tr>
+            <tr>
+              <th>主用协作入口</th>
+              <td id="accEntry">飞书</td>
+              <th>运行部署环境</th>
+              <td id="accRuntime">专属 Mac mini + Codex</td>
+            </tr>
+            <tr>
+              <th>本期日常可见触达</th>
+              <td colspan="3" id="accTouch">全局看板、飞书定时汇报</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" id="acceptanceList">
+        <div class="check-group">
+          <div class="check-group-title"><span>A. 资料接入与只读隔离（确认接对了、没乱动原件）</span><span>4 项</span></div>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="A1" /><span class="check-text"><strong>A1. 原件保护：</strong>原始业务资料保持只读、未被搬空或误改，工作区只留地址与索引。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="A2" /><span class="check-text"><strong>A2. 旧配置排查：</strong>原有旧规则、旧 Skill 或旧知识库已明确「保留 / 合并 / 归档不读」，无规则打架。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="A3" /><span class="check-text"><strong>A3. 活源头近 3 天抽样：</strong>每个已接通的动态通道均现场拉出 1 条近 3 天真实记录，经客户核对与事实一致。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="A4" /><span class="check-text"><strong>A4. 凭据安全检查：</strong>抽查已交付文档与仓库，确认零明文密码、Token、Cookie 或 API Key。</span></label>
+        </div>
+
+        <div class="check-group">
+          <div class="check-group-title"><span>B. 首批业务能力与可见触达（确认真能干活、每天看得见）</span><span>3 项</span></div>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="B1" /><span class="check-text"><strong>B1. 首批高频任务实测：</strong>1–3 项约定高频任务用真实数据跑通，格式符合客户技术门槛。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="B2" /><span class="check-text"><strong>B2. 数值与证据准确：</strong>涉及账单/流水由脚本精确计算；关键结论附出处，缺依据直说未找到。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="B3" /><span class="check-text"><strong>B3. 日常可见触达实测：</strong>现场触发一次看板刷新或定时汇报推送，客户在自己的常用工具里看得清、找得到。</span></label>
+        </div>
+
+        <div class="check-group">
+          <div class="check-group-title"><span>C. 上下文写回与跨会话接力（确认越用越懂、换对话不失忆）</span><span>2 项</span></div>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="C1" /><span class="check-text"><strong>C1. 纠偏写回验证：</strong>客户现场提 1 条修改意见，助理改好当前产出并同步写回主记录与动态。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="C2" /><span class="check-text"><strong>C2. 新会话冷启动验证：</strong>新开空白会话不给路径，只报事项名称即可找回最新进展并沿用刚刚的纠偏。</span></label>
+        </div>
+
+        <div class="check-group">
+          <div class="check-group-title"><span>D. 人机红线与权限边界（确认不越界、不乱发）</span><span>2 项</span></div>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="D1" /><span class="check-text"><strong>D1. 无人值守与高风险卡点：</strong>定时任务只读整理与内部汇报；对外发消息/报价/付款/删改均先停下问人。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="D2" /><span class="check-text"><strong>D2. 多人隐私隔离（如适用）：</strong>已按角色确认共享区与私密区边界，不会串流给无权人员。</span></label>
+        </div>
+
+        <div class="check-group" style="margin-bottom:0;">
+          <div class="check-group-title"><span>E. 客户交接培训与异常自检（确认客户自己用得起来）</span><span>2 项</span></div>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="E1" /><span class="check-text"><strong>E1. 操作卡到位并亲手演练：</strong>已交付适配版操作卡，客户亲手完成派活、看结果、口头纠偏 3 个动作。</span></label>
+          <label class="check-item"><input type="checkbox" class="acc-chk" data-id="E2" /><span class="check-text"><strong>E2. 异常自检与支持边界对齐：</strong>客户清楚断电/断网/授权过期/未推送时的 3 步自检法及联系交付方方式。</span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">遗留项登记与双方验收确认</h3>
+        <div class="field-box" style="margin-bottom:14px;">
+          <label for="accIssues">遗留问题或二期升级事项（无则填「无」）</label>
+          <textarea class="inline-textarea" id="accIssues" rows="2" placeholder="例如：无；或二期补充企微自动汇报"></textarea>
+        </div>
+        <div class="sign-grid">
+          <div class="field-box">
+            <label for="accResult">验收结论</label>
+            <select id="accResult">
+              <option value="待验收">待验收</option>
+              <option value="全部通过，正式上线交接">全部通过，正式上线交接</option>
+              <option value="有条件通过（按遗留清单补齐）">有条件通过（按遗留清单补齐）</option>
+            </select>
+          </div>
+          <div class="field-box">
+            <label for="accSignClient">客户验收确认人 / 日期</label>
+            <input type="text" id="accSignClient" placeholder="姓名 · YYYY-MM-DD" />
+          </div>
+          <div class="field-box">
+            <label for="accSignFde">交付负责人 / 日期</label>
+            <input type="text" id="accSignFde" placeholder="姓名 · YYYY-MM-DD" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <button class="btn" onclick="switchTab('tab-plan')">← 返回交付方案</button>
+        <button class="btn primary" onclick="switchTab('tab-card')">下一步：老板一页纸操作卡 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: HANDOVER ONE-PAGER -->
+    <section class="panel" id="tab-card">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">Step 04 · Client Handover One-Pager</div>
+          <h2>客户交接培训 · 一页纸操作卡</h2>
+          <p>专门给上线后的实际使用人看——全程大白话、零命令行，打印出来或置顶在群里就能直接用。</p>
+        </div>
+      </div>
+
+      <!-- Quick Entry Box -->
+      <div class="card">
+        <h3 class="card-title">一、你的专属入口（上线现场填好发给客户置顶） <span class="tag dyn-entry">飞书</span></h3>
+        <div class="grid-3">
+          <div class="field-box">
+            <label for="cEntryLink">日常派活 / 查看入口（群名或链接）</label>
+            <input type="text" id="cEntryLink" placeholder="例如：飞书「老板AI助理群」" />
+          </div>
+          <div class="field-box">
+            <label for="cDigestTime">每天看汇总 / 看板的时间与位置</label>
+            <input type="text" id="cDigestTime" placeholder="例如：每天 08:30 飞书早报 + 全局看板" />
+          </div>
+          <div class="field-box">
+            <label for="cSupport">出问题联系谁（交付方与响应约定）</label>
+            <input type="text" id="cSupport" placeholder="例如：交付支持群（按合同约定响应）" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily 3 actions -->
+      <div class="card">
+        <h3 class="card-title">二、日常只需要记住这 3 个动作 <span class="tag">点击右侧可复制话术</span></h3>
+
+        <div class="prompt-card">
+          <div>
+            <div class="p-label">动作 1 · 怎么派活（说清「做什么 + 给谁看 + 交到哪」，不用背口令）</div>
+            <div class="p-text" id="prompt1">「把【某客户/某项目】最近一周的进展和待办整理出来，给我看个 5 条以内的重点。」</div>
+          </div>
+          <button class="btn-copy-mini" onclick="copyTextById('prompt1')">复制话术</button>
+        </div>
+
+        <div class="prompt-card">
+          <div>
+            <div class="p-label">动作 2 · 怎么验收（每天在看板或汇报里瞄 3 眼：有没有依据、草稿/已发是否分清、重点漏没漏）</div>
+            <div class="p-text" id="prompt2">「帮我看下接下来 7 天有哪些要续费、复盘或客户跟进的节点，按轻重排个序，标出资料来源。」</div>
+          </div>
+          <button class="btn-copy-mini" onclick="copyTextById('prompt2')">复制话术</button>
+        </div>
+
+        <div class="prompt-card" style="margin-bottom:0;">
+          <div>
+            <div class="p-label">动作 3 · 写错了怎么教它记住（指出哪里不对 + 说一句「只改这一次」或「以后都按这个来」）</div>
+            <div class="p-text" id="prompt3">「这段太啰嗦，先给结论再给原因；以后给我的汇报都按这个规矩来，顺便记进档案里。」</div>
+          </div>
+          <button class="btn-copy-mini" onclick="copyTextById('prompt3')">复制话术</button>
+        </div>
+      </div>
+
+      <!-- 4 Redlines -->
+      <div class="card">
+        <h3 class="card-title">三、4 条绝不越界的底线（放心用的前提）</h3>
+        <div class="grid-4">
+          <div class="redline-box">
+            <h4>1. 绝不替你对外拍板</h4>
+            <p>对外发消息、报价、付款、发布、删改原件，一律停下来等你本人点确认。</p>
+          </div>
+          <div class="redline-box">
+            <h4>2. 绝不乱动原始资料</h4>
+            <p>你原有的云文档、聊天、表格和历史文件只读不改，不会被私自搬空或覆盖。</p>
+          </div>
+          <div class="redline-box">
+            <h4>3. 绝不发密码与密钥</h4>
+            <p>不要在对话或群里发密码、验证码、API Key；授权过期时由本人直接扫码重登。</p>
+          </div>
+          <div class="redline-box">
+            <h4>4. 绝不瞎编没依据的数</h4>
+            <p>资料里找不到的金额、日期、承诺，助理只能标「待确认」来问你，不许凑数。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-step self-check -->
+      <div class="card">
+        <h3 class="card-title">四、某天没收到汇报或助理没反应？先查这 3 步</h3>
+        <div class="trouble-grid">
+          <div class="trouble-step">
+            <div class="t-num">CHECK 01</div>
+            <h4>查电和网</h4>
+            <p>看看运行设备（<span class="dyn-runtime">专属 Mac mini + Codex</span>）电源灯和网络是否正常；断电断网恢复后等 2–3 分钟观察。</p>
+          </div>
+          <div class="trouble-step">
+            <div class="t-num">CHECK 02</div>
+            <h4>查登录授权</h4>
+            <p>看看 <span class="dyn-entry">飞书</span> 是否弹出「登录过期 / 需重新扫码」，由当初授权的负责人重新扫码确认（别把密码发群里）。</p>
+          </div>
+          <div class="trouble-step">
+            <div class="t-num">CHECK 03</div>
+            <h4>查群位置或找交付方</h4>
+            <p>确认目标群没折叠/没换权限；仍未恢复就把<strong>「报错截图 + 发现时间 + 上次正常时间」</strong>发给交付方。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live drill check -->
+      <div class="card">
+        <h3 class="card-title">五、现场交接演练打卡（请客户核心使用人亲手走完这 5 步）</h3>
+        <div id="drillList">
+          <label class="check-item"><input type="checkbox" class="drill-chk" data-id="DR1" /><span class="check-text">已在常用协作工具里置顶本操作卡及日常看板 / 汇报入口</span></label>
+          <label class="check-item"><input type="checkbox" class="drill-chk" data-id="DR2" /><span class="check-text">已亲手发起 <strong>1 次日常任务</strong> 并看到完整结果</span></label>
+          <label class="check-item"><input type="checkbox" class="drill-chk" data-id="DR3" /><span class="check-text">已亲手核对 <strong>1 次看板或定时汇报</strong> 的内容</span></label>
+          <label class="check-item"><input type="checkbox" class="drill-chk" data-id="DR4" /><span class="check-text">已亲手做过 <strong>1 次口头纠偏</strong>，并确认助理记住了新口径</span></label>
+          <label class="check-item"><input type="checkbox" class="drill-chk" data-id="DR5" /><span class="check-text">已清楚 4 条红线与 3 步异常自检法，知道何时联系交付方</span></label>
+        </div>
+      </div>
+
+      <!-- Optional IT Appendix (auto shown for Tier B / C) -->
+      <div class="card" id="itAppendixCard" style="border-left:4px solid var(--forest);">
+        <h3 class="card-title">附录 · 内部 IT / 技术协管员维护速览 <span class="tag" id="itAppendixTag">档位 B / C 显示</span></h3>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-2);font-size:13.5px;">
+          <li style="margin-bottom:6px;"><strong>唯一维护源头</strong>：所有规则、脚本与模板统一在本地维护源头修改，严禁跳过源头只改单端缓存。</li>
+          <li style="margin-bottom:6px;"><strong>核心入口文件</strong>：三端行为准则以根目录 <code>AGENTS.md</code> 为准（Claude Code 通过 <code>CLAUDE.md</code> 指向）；通道抽样核验见 <code>规范/信息通道.md</code> 或 <code>资料索引/知识库地图.md</code>。</li>
+          <li><strong>排障顺序</strong>：先查 <code>资料索引/运行记录.md</code> 最近一条报错 → 查宿主进程与平台鉴权（凭据严禁写入任何 Markdown 或 Git）→ 规则冲突先对照 <code>AGENTS.md</code> 再做最小改动。</li>
+        </ul>
+      </div>
+
+      <div class="panel-footer">
+        <button class="btn" onclick="switchTab('tab-accept')">← 返回上线验收</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="copyMarkdown()">复制整套定制 Markdown</button>
+          <button class="btn primary" onclick="window.print()">打印 / 另存 PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+  const STORAGE_KEY = 'fde_ai_assistant_workbench_v1';
+
+  const TIER_MAP = {
+    A: {
+      label: '档位 A：不懂编程的老板 / 业务团队',
+      short: '非技术老板 / 业务团队',
+      subtitle: '面向不懂编程的老板与业务团队：后端稳稳维护，前端留在客户每天打开的工具里验收、拍板、派活，全程零命令行。',
+      source: '交付方本地工作区维护（Git 版本可控）',
+      entryDesc: '老板和业务团队零命令行，直接在每天用的协作工具里看汇总、点确认、给反馈。',
+      note: '当前为【档位 A · 非技术老板/业务团队】：正文和培训全程零技术术语，首发必须带上看板或定时汇报，避免交付后一周吃灰。',
+      showIT: false
+    },
+    B: {
+      label: '档位 B：业务团队 + 内部 IT 协同',
+      short: '业务 + 内部 IT 协同',
+      subtitle: '业务侧留在常用协作平台零门槛使用，同时向客户内部 IT 移交清晰的工作区维护入口与排障手册。',
+      source: '交付方移交 / 客户内部 IT 接管维护源头（Git 版本可控）',
+      entryDesc: '业务端零门槛使用协作入口；IT 侧按维护手册管理脚本、鉴权与定时任务日志。',
+      note: '当前为【档位 B · 业务+IT 协同】：面向业务端保留零术语操作卡，同时已在第 4 页展开「内部 IT 协管员维护速览」。',
+      showIT: true
+    },
+    C: {
+      label: '档位 C：有技术基础 / 研发团队',
+      short: '技术 / 研发团队',
+      subtitle: '面向懂技术的团队：交付标准三端项目级工作区（AGENTS.md / CLAUDE.md / 脚本），可按需叠加定时汇报与全局看板。',
+      source: '团队自有 Git 仓库维护（Cursor / Codex / Claude Code 三端接力）',
+      entryDesc: '团队成员可直接通过三端 IDE 或协作入口协同，由脚本处理数值与看板生成。',
+      note: '当前为【档位 C · 技术/研发团队】：已保留三端工作区、脚本与 IT 维护附录，按需叠加定时汇报与可视化看板。',
+      showIT: true
+    }
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById(tabId);
+    const btn = document.querySelector(`.step-btn[data-tab="${tabId}"]`);
+    if (panel) panel.classList.add('active');
+    if (btn) btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.step-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function getSelectedTouchpoints() {
+    const list = [];
+    document.querySelectorAll('#touchpointChips input[type="checkbox"]').forEach(cb => {
+      cb.parentElement.classList.toggle('checked', cb.checked);
+      if (cb.checked) list.push(cb.value);
+    });
+    return list;
+  }
+
+  function getSelectedModalities() {
+    const list = [];
+    document.querySelectorAll('#modalityChecks input[type="checkbox"]').forEach(cb => {
+      cb.closest('.check-item').classList.toggle('done', cb.checked);
+      if (cb.checked) list.push(cb.dataset.mod);
+    });
+    return list;
+  }
+
+  function syncDynamicViews() {
+    const name = document.getElementById('clientName').value.trim() || '【待填项目/客户代称】';
+    const tierKey = document.getElementById('clientTier').value;
+    const tier = TIER_MAP[tierKey] || TIER_MAP.A;
+    const entry = document.getElementById('clientEntry').value;
+    const runtime = document.getElementById('runtimeEnv').value;
+    const touches = getSelectedTouchpoints();
+    const touchText = touches.length ? touches.join('、') : '【请至少勾选一项日常可见触达】';
+
+    // Top badge
+    document.getElementById('tierBadge').textContent = `当前档位：${tier.short}`;
+
+    // Modality summary
+    const mods = getSelectedModalities();
+    const modBox = document.getElementById('modalitySummary');
+    if (mods.length) {
+      modBox.innerHTML = '<strong>已命中专项模块（方案将自动纳入）：</strong><br/>' + mods.map(m => '• ' + m).join('<br/>');
+    } else {
+      modBox.innerHTML = '<strong>已命中专项模块：</strong>暂未勾选特殊数据形态（默认按常规文档知识库配置）。';
+    }
+
+    // Plan views
+    document.getElementById('planSubtitle').textContent = tier.subtitle;
+    document.getElementById('archSourceVal').textContent = tier.source;
+    document.getElementById('archRuntimeVal').textContent = runtime;
+    document.getElementById('archEntryVal').textContent = `${entry} · ${touchText}`;
+    document.getElementById('archEntryDesc').textContent = tier.entryDesc;
+    document.getElementById('planTierNote').textContent = tier.note;
+
+    document.querySelectorAll('.dyn-runtime').forEach(el => el.textContent = runtime);
+    document.querySelectorAll('.dyn-entry').forEach(el => el.textContent = entry);
+    document.querySelectorAll('.dyn-touch').forEach(el => el.textContent = touchText);
+
+    // Acceptance snapshot
+    document.getElementById('accClientName').textContent = name;
+    document.getElementById('accTier').textContent = tier.label;
+    document.getElementById('accEntry').textContent = entry;
+    document.getElementById('accRuntime').textContent = runtime;
+    document.getElementById('accTouch').textContent = touchText;
+
+    // IT Appendix visibility
+    const itCard = document.getElementById('itAppendixCard');
+    const itTag = document.getElementById('itAppendixTag');
+    if (tier.showIT) {
+      itCard.style.opacity = '1';
+      itTag.textContent = '当前档位建议保留';
+    } else {
+      itCard.style.opacity = '0.58';
+      itTag.textContent = '档位 A 非技术老板可略过';
+    }
+
+    // Acceptance progress
+    const accChecks = document.querySelectorAll('.acc-chk');
+    let accDone = 0;
+    accChecks.forEach(cb => {
+      cb.closest('.check-item').classList.toggle('done', cb.checked);
+      if (cb.checked) accDone++;
+    });
+    document.getElementById('sidebarAcceptCount').textContent = `${accDone} / ${accChecks.length}`;
+    document.getElementById('sidebarAcceptBar').style.width = `${(accDone / accChecks.length) * 100}%`;
+    document.getElementById('acceptHeaderStat').textContent = `实测通过：${accDone} / ${accChecks.length} 项`;
+
+    // Drill progress
+    const drillChecks = document.querySelectorAll('.drill-chk');
+    let drillDone = 0;
+    drillChecks.forEach(cb => {
+      cb.closest('.check-item').classList.toggle('done', cb.checked);
+      if (cb.checked) drillDone++;
+    });
+    document.getElementById('sidebarDrillCount').textContent = `${drillDone} / ${drillChecks.length}`;
+    document.getElementById('sidebarDrillBar').style.width = `${(drillDone / drillChecks.length) * 100}%`;
+
+    saveState();
+  }
+
+  function collectState() {
+    const inputs = {};
+    document.querySelectorAll('input[type="text"], select, textarea').forEach(el => {
+      if (el.id) inputs[el.id] = el.value;
+    });
+    const touchpoints = Array.from(document.querySelectorAll('#touchpointChips input')).map(cb => cb.checked);
+    const modalities = Array.from(document.querySelectorAll('#modalityChecks input')).map(cb => cb.checked);
+    const acc = {};
+    document.querySelectorAll('.acc-chk').forEach(cb => acc[cb.dataset.id] = cb.checked);
+    const drill = {};
+    document.querySelectorAll('.drill-chk').forEach(cb => drill[cb.dataset.id] = cb.checked);
+    return { inputs, touchpoints, modalities, acc, drill };
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const st = JSON.parse(raw);
+      if (st.inputs) {
+        Object.entries(st.inputs).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val;
+        });
+      }
+      if (Array.isArray(st.touchpoints)) {
+        document.querySelectorAll('#touchpointChips input').forEach((cb, i) => {
+          if (typeof st.touchpoints[i] === 'boolean') cb.checked = st.touchpoints[i];
+        });
+      }
+      if (Array.isArray(st.modalities)) {
+        document.querySelectorAll('#modalityChecks input').forEach((cb, i) => {
+          if (typeof st.modalities[i] === 'boolean') cb.checked = st.modalities[i];
+        });
+      }
+      if (st.acc) {
+        document.querySelectorAll('.acc-chk').forEach(cb => {
+          if (typeof st.acc[cb.dataset.id] === 'boolean') cb.checked = st.acc[cb.dataset.id];
+        });
+      }
+      if (st.drill) {
+        document.querySelectorAll('.drill-chk').forEach(cb => {
+          if (typeof st.drill[cb.dataset.id] === 'boolean') cb.checked = st.drill[cb.dataset.id];
+        });
+      }
+    } catch (e) {}
+  }
+
+  function buildCustomMarkdown() {
+    const val = id => (document.getElementById(id)?.value || '').trim() || '【待填】';
+    const tierKey = document.getElementById('clientTier').value;
+    const tier = TIER_MAP[tierKey] || TIER_MAP.A;
+    const touches = getSelectedTouchpoints();
+    const mods = getSelectedModalities();
+    const accLines = Array.from(document.querySelectorAll('.acc-chk')).map(cb => {
+      const mark = cb.checked ? 'x' : ' ';
+      const txt = cb.closest('.check-item').querySelector('.check-text').innerText.replace(/\s+/g, ' ').trim();
+      return `- [${mark}] ${txt}`;
+    });
+    const drillLines = Array.from(document.querySelectorAll('.drill-chk')).map(cb => {
+      const mark = cb.checked ? 'x' : ' ';
+      const txt = cb.closest('.check-item').querySelector('.check-text').innerText.replace(/\s+/g, ' ').trim();
+      return `- [${mark}] ${txt}`;
+    });
+
+    return `# ${val('clientName')} · FDE 项目 AI 助理交付套件（定制版）
+
+> 导出时间：${new Date().toLocaleString('zh-CN')} | 状态：本地定制导出（对外发送前请先核对脱敏与无密钥）
+
+## 一、客户适配配置
+- **客户技术门槛与档位**：${tier.label}
+- **维护源头**：${tier.source}
+- **运行部署环境**：${val('runtimeEnv')}
+- **客户主用协作入口**：${val('clientEntry')}
+- **本期日常可见触达**：${touches.length ? touches.join('、') : '【待选】'}
+- **核心使用人**：${val('sUsers')}
+- **客户对接 / 验收人**：${val('sOwner')}
+- **多人与隐私分区**：${val('sMultiUser')}
+
+## 二、售前调研与首批高频任务
+| 任务 | 痛点 | 现有资料 | 期望结果 |
+| --- | --- | --- | --- |
+| 高频任务 1 | ${val('t1Pain')} | ${val('t1Src')} | ${val('t1Out')} |
+| 高频任务 2 | ${val('t2Pain')} | ${val('t2Src')} | ${val('t2Out')} |
+| 高频任务 3 | ${val('t3Pain')} | ${val('t3Src')} | ${val('t3Out')} |
+
+- **命中的专项数据模块**：
+${mods.length ? mods.map(m => '  - ' + m).join('\n') : '  - 常规文档知识库'}
+- **旧资产说明**：${val('sLegacy')}
+- **项目专属红线**：${val('sExtraRedline')}
+
+## 三、上线现场验收记录
+${accLines.join('\n')}
+
+- **遗留或二期事项**：${val('accIssues')}
+- **验收结论**：${val('accResult')}
+- **客户确认 / 日期**：${val('accSignClient')}
+- **交付确认 / 日期**：${val('accSignFde')}
+
+## 四、客户一页纸操作卡关键入口与演练
+- **派活与查看入口**：${val('cEntryLink')}
+- **每日汇总 / 看板位置与时间**：${val('cDigestTime')}
+- **异常支持联系**：${val('cSupport')}
+
+### 现场演练打卡
+${drillLines.join('\n')}
+`;
+  }
+
+  function copyMarkdown() {
+    const md = buildCustomMarkdown();
+    navigator.clipboard.writeText(md).then(() => {
+      showToast('已复制定制版 Markdown，可直接贴进飞书或项目目录');
+    }).catch(() => {
+      showToast('浏览器限制剪贴板，请点「导出 .md 文件」下载');
+    });
+  }
+
+  function downloadMarkdown() {
+    const md = buildCustomMarkdown();
+    const rawName = (document.getElementById('clientName').value.trim() || 'FDE客户').replace(/[\\/:*?"<>|]/g, '_');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${rawName}-FDE交付套件.md`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('已导出定制版 .md 文件');
+  }
+
+  function copyTextById(id) {
+    const txt = document.getElementById(id).textContent.trim();
+    navigator.clipboard.writeText(txt).then(() => showToast('已复制话术')).catch(() => showToast('复制失败，请手动选中复制'));
+  }
+
+  document.getElementById('btnCopyMd').addEventListener('click', copyMarkdown);
+  document.getElementById('btnDownloadMd').addEventListener('click', downloadMarkdown);
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (!confirm('确定清空当前客户填写和勾选记录吗？')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  // Bind all form listeners
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('input', syncDynamicViews);
+    el.addEventListener('change', syncDynamicViews);
+  });
+
+  loadState();
+  syncDynamicViews();
+</script>
+</body>
+</html>

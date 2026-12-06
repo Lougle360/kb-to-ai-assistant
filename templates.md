@@ -612,7 +612,7 @@ Rules:
 
 ## 22. [Optional: Client Delivery] 多客户适配上线验收与交接卡骨架
 
-Generate only when building an assistant for an external client (e.g., FDE delivery). Never hardcode one tool/hardware across different clients; always keep client profile, runtime, and delivery entry adaptable, and never fabricate prices, timelines, or credentials.
+Generate only when building an assistant for an external client (e.g., FDE delivery). Never hardcode one tool/hardware across different clients; always keep client profile, runtime, and delivery entry adaptable, and never fabricate prices, timelines, or credentials. For a visual, client-facing interactive presentation and live acceptance checklist, copy the bundled single-file HTML template `assets/fde-delivery-workbench.html`.
 
 ### `上线验收单.md`（核心骨架）
 ```markdown

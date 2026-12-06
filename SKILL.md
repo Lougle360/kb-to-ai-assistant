@@ -131,7 +131,7 @@ Read [templates.md](templates.md) and build only the approved parts:
    - *用法 4 看板*: copy the bundled `scripts/build_dashboard.py` and `scripts/check_reminders.py` into the project's `scripts/`
 6. **Initial tasks (1–3)**: `事项/<任务名>/README.md` and `事项/<任务名>/动态.md`
 7. **Project sub-skills (1–3, repeatable work only)**: `.agents/skills/<skill-name>/SKILL.md` (or `.cursor/skills/` / `.claude/skills/` per user preference)
-8. **Client delivery kit (only for external / FDE client delivery)**: generate client-adapted `上线验收单.md` and `交接培训一页纸操作卡.md` (zero-CLI business language for non-technical clients, plus optional IT appendix, 3-step self-check, and human-in-the-loop red lines; never hardcode one tool/hardware across different clients)
+8. **Client delivery kit (only for external / FDE client delivery)**: generate client-adapted `上线验收单.md` and `交接培训一页纸操作卡.md` (zero-CLI business language for non-technical clients, plus optional IT appendix, 3-step self-check, and human-in-the-loop red lines; never hardcode one tool/hardware across different clients). Optionally copy `assets/fde-delivery-workbench.html` for an interactive, client-adaptable HTML presentation and acceptance workbench.
 
 Verify every referenced path exists and every generated or copied script runs.
 
@@ -161,3 +161,4 @@ Never stop at "files created":
 - Read-only auditor: `scripts/audit_kb.py`
 - Reminder checker to copy into generated projects: `scripts/check_reminders.py`
 - Dashboard builder to copy into generated projects (needs `check_reminders.py`): `scripts/build_dashboard.py`
+- Interactive HTML client delivery workbench (survey → plan → live acceptance → one-pager handover card): `assets/fde-delivery-workbench.html`
